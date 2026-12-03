@@ -1,0 +1,38 @@
+rules:
+  - id: command-injection-shell
+    pattern-either:
+      - pattern: subprocess.call($X, shell=True)
+      - pattern: subprocess.run($X, shell=True)
+      - pattern: subprocess.Popen($X, shell=True)
+      - pattern: os.system($X)
+      - pattern: os.popen($X)
+      - pattern: exec($X)
+      - pattern: execSync($X)
+      - pattern: execFile($X)
+      - pattern: 'spawn($X, ..., {shell: true})'
+      - pattern: child_process.exec($X)
+      - pattern: child_process.execSync($X)
+    message: "Command injection via shell=True or user input in exec"
+    languages: [python, javascript, typescript]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-78"
+      owasp: "A03:2021"
+
+  - id: command-injection-user-input
+    pattern-either:
+      - pattern: subprocess.call($X, ...)
+      - pattern: subprocess.run($X, ...)
+      - pattern: child_process.exec($X)
+      - pattern: child_process.spawn($X, ...)
+    metavariable-regex:
+      metavariable: $X
+      regex: ".*\\$.*|.*\\+.*|.*%.*"
+    message: "Command constructed with user input - use list form without shell"
+    languages: [python, javascript, typescript]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: "CWE-78"
+      owasp: "A03:2021"

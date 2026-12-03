@@ -1,0 +1,48 @@
+rules:
+  - id: xss-innerhtml
+    pattern-either:
+      - pattern: $X.innerHTML = $Y
+      - pattern: $X.outerHTML = $Y
+      - pattern: document.write($Y)
+      - pattern: document.writeln($Y)
+    message: "Potential XSS via direct DOM manipulation with user input"
+    languages: [javascript, typescript]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-79"
+      owasp: "A03:2021"
+
+  - id: xss-dangerouslySetInnerHTML
+    pattern: 'dangerouslySetInnerHTML={{__html: $X}}'
+    message: "React XSS risk via dangerouslySetInnerHTML"
+    languages: [javascript, typescript]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-79"
+      owasp: "A03:2021"
+
+  - id: xss-template-literal
+    pattern: $X = `...${$Y}...`
+    message: "Potential XSS via template literal in HTML context"
+    languages: [javascript, typescript]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: "CWE-79"
+      owasp: "A03:2021"
+
+  - id: xss-eval
+    pattern-either:
+      - pattern: eval($X)
+      - pattern: new Function($X)
+      - pattern: setTimeout($X, ...)
+      - pattern: setInterval($X, ...)
+    message: "Code injection via eval/Function constructor"
+    languages: [javascript, typescript]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-95"
+      owasp: "A03:2021"

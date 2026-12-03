@@ -1,0 +1,68 @@
+# Semgrep ignore patterns
+# Add files/directories to skip during scanning
+
+# Dependencies
+node_modules/
+vendor/
+venv/
+.env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Build outputs
+dist/
+build/
+*.min.js
+*.min.css
+*.bundle.js
+*.bundle.css
+
+# Generated files
+*.generated.ts
+*.generated.js
+*_pb2.py
+*_pb2_grpc.py
+
+# Test files (optional - uncomment to skip tests)
+# test/
+# tests/
+# *test*.py
+# *test*.js
+# *spec*.js
+# *spec*.ts
+
+# Documentation
+docs/
+*.md
+!SECURITY.md
+
+# Configuration
+*.config.js
+*.config.ts
+webpack.config.js
+vite.config.ts
+tsconfig.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# CI/CD
+.github/workflows/
+.gitlab-ci.yml
+azure-pipelines.yml
+
+# Secrets (already handled by rules, but good to exclude)
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx

@@ -1,0 +1,48 @@
+rules:
+  - id: sql-injection-concatenation
+    pattern-either:
+      - pattern: $X = "... $Y ..."
+      - pattern: $X = "... ${Y} ..."
+      - pattern: $X = $X + $Y
+      - pattern: $X += $Y
+    message: "Potential SQL injection via string concatenation/interpolation"
+    languages: [python, javascript, typescript, php, java, go]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-89"
+      owasp: "A03:2021"
+      references:
+        - https://owasp.org/Top10/A03_2021-Injection/
+      likelihood: HIGH
+      impact: HIGH
+
+  - id: sql-injection-format-string
+    pattern-either:
+      - pattern: $X = "%s" % $Y
+      - pattern: $X = "{}".format($Y)
+      - pattern: $X = f"...{$Y}..."
+    message: "Potential SQL injection via format string"
+    languages: [python, javascript, typescript]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-89"
+      owasp: "A03:2021"
+
+  - id: sql-injection-prepared-statement-missing
+    pattern-either:
+      - pattern: $DB.query($X, ...)
+      - pattern: $DB.execute($X, ...)
+      - pattern: $CURSOR.execute($X, ...)
+      - pattern: $CONN.execute($X, ...)
+    metavariable-regex:
+      metavariable: $X
+      regex: ".*[\"'].*[\"'].*"
+    message: "Raw SQL string passed to execute - use parameterized queries"
+    languages: [python, javascript, typescript, php]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-89"
+      owasp: "A03:2021"

@@ -1,0 +1,57 @@
+rules:
+  - id: insecure-deserialization-pickle
+    pattern-either:
+      - pattern: pickle.load($X)
+      - pattern: pickle.loads($X)
+      - pattern: cPickle.load($X)
+      - pattern: cPickle.loads($X)
+      - pattern: marshal.load($X)
+      - pattern: marshal.loads($X)
+      - pattern: shelve.open($X)
+    message: "Insecure deserialization with pickle - can execute arbitrary code"
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-502"
+      owasp: "A08:2021"
+
+  - id: insecure-deserialization-yaml
+    pattern-either:
+      - pattern: yaml.load($X)
+      - pattern: yaml.load($X, Loader=yaml.Loader)
+      - pattern: yaml.load($X, Loader=yaml.UnsafeLoader)
+    message: "Unsafe YAML load - use yaml.safe_load()"
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-502"
+      owasp: "A08:2021"
+
+  - id: insecure-deserialization-java
+    pattern-either:
+      - pattern: new ObjectInputStream($X).readObject()
+      - pattern: XMLDecoder($X).readObject()
+      - pattern: JSON.parseObject($X, ...)
+    message: "Potential insecure deserialization"
+    languages: [java]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-502"
+      owasp: "A08:2021"
+
+  - id: insecure-deserialization-js
+    pattern-either:
+      - pattern: eval($X)
+      - pattern: new Function($X)
+      - pattern: JSON.parse($X)
+      - pattern: YAML.parse($X)
+    message: "Potential insecure deserialization - validate input"
+    languages: [javascript, typescript]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: "CWE-502"
+      owasp: "A08:2021"

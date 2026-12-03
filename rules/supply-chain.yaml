@@ -1,0 +1,112 @@
+rules:
+  - id: supply-chain-github-actions-mutable-ref
+    pattern: 'uses: $ACTION'
+    metavariable-regex:
+      metavariable: $ACTION
+      regex: "@(main|master|develop|latest|v\\d+(\\.\\d+)*)$"
+    message: "GitHub Action pinned to mutable ref (branch/tag/version) - pin to commit SHA instead"
+    languages: [yaml]
+    severity: WARNING
+    metadata:
+      category: supply-chain
+      cwe: "CWE-829"
+      owasp: "A06:2021"
+      references:
+        - https://docs.github.com/en/actions/security-guides/security-hardening-for-github-actions#using-third-party-actions
+
+  - id: supply-chain-pip-index-url
+    pattern-either:
+      - pattern: --index-url $URL
+      - pattern: --extra-index-url $URL
+      - pattern: -i $URL
+    message: "Custom PyPI index URL - verify trustworthiness"
+    languages: [bash, sh, yaml]
+    severity: WARNING
+    metadata:
+      category: supply-chain
+      cwe: "CWE-829"
+      owasp: "A06:2021"
+
+  - id: supply-chain-npm-registry
+    pattern: registry = $URL
+    message: "Custom npm registry - verify trustworthiness"
+    languages: [bash, sh, yaml]
+    severity: WARNING
+    metadata:
+      category: supply-chain
+      cwe: "CWE-829"
+      owasp: "A06:2021"
+
+  - id: supply-chain-docker-base-image
+    pattern: 'FROM $IMAGE'
+    message: "Docker base image - consider pinning by digest (image@sha256:...) for immutable builds"
+    languages: [dockerfile]
+    severity: INFO
+    metadata:
+      category: supply-chain
+      cwe: "CWE-829"
+      owasp: "A06:2021"
+
+  - id: supply-chain-docker-latest-tag
+    pattern: 'FROM $IMAGE:latest'
+    message: "Docker image uses ':latest' tag - use specific version or digest"
+    languages: [dockerfile]
+    severity: WARNING
+    metadata:
+      category: supply-chain
+      cwe: "CWE-829"
+      owasp: "A06:2021"
+
+  - id: supply-chain-curl-pipe-bash
+    pattern-either:
+      - pattern: curl $URL | bash
+      - pattern: curl $URL | sh
+      - pattern: wget $URL | bash
+      - pattern: wget $URL | sh
+    message: "Piping curl/wget to shell - dangerous supply chain attack vector"
+    languages: [bash, sh, yaml]
+    severity: ERROR
+    metadata:
+      category: supply-chain
+      cwe: "CWE-829"
+      owasp: "A06:2021"
+
+  - id: supply-chain-npm-install-scoped
+    pattern: npm install @$ORG/$PKG
+    message: "Installing scoped npm package - verify publisher and check for typo-squatting"
+    languages: [bash, sh, yaml]
+    severity: INFO
+    metadata:
+      category: supply-chain
+      cwe: "CWE-829"
+      owasp: "A06:2021"
+
+  - id: supply-chain-python-setuptools-setup
+    pattern: setup($X, ...)
+    message: "setup.py with install_requires - prefer pyproject.toml for supply chain metadata"
+    languages: [python]
+    severity: INFO
+    metadata:
+      category: supply-chain
+      cwe: "CWE-1104"
+      owasp: "A06:2021"
+
+  - id: supply-chain-missing-lockfile
+    pattern: package.json
+    message: "Ensure package-lock.json or yarn.lock is committed for reproducible builds"
+    languages: [json]
+    severity: INFO
+    metadata:
+      category: supply-chain
+      cwe: "CWE-1104"
+      owasp: "A06:2021"
+
+  - id: supply-chain-github-dependabot
+    pattern: dependabot
+    message: "Dependabot configuration found - ensure it's enabled for security updates"
+    languages: [yaml]
+    severity: INFO
+    metadata:
+      category: supply-chain
+      cwe: "CWE-1104"
+      owasp: "A06:2021"

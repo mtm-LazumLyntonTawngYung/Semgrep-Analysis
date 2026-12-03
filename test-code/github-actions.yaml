@@ -1,0 +1,11 @@
+# GitHub Actions workflow with unpinned actions
+name: CI
+on: [push]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+      - uses: some-action@main
+      - uses: another-action@v1.2.3

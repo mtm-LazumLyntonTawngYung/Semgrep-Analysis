@@ -1,0 +1,133 @@
+name: Vulnerability Scan
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    - cron: '0 2 * * 1'  # Weekly on Monday 2 AM
+
+permissions:
+  contents: read
+  security-events: write  # Required for SARIF upload
+
+jobs:
+  semgrep-scan:
+    name: Semgrep Vulnerability Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          
+      - name: Install Semgrep
+        run: pip install semgrep
+        
+      - name: Run Semgrep Scan (Registry Rules)
+        id: semgrep-registry
+        run: |
+          semgrep scan \
+            --config=auto \
+            --config=p/security-audit \
+            --config=p/secrets \
+            --json=semgrep-registry-results.json \
+            --sarif=semgrep-registry-results.sarif \
+            --error \
+            .
+        continue-on-error: true
+        
+      - name: Run Custom Rules Scan
+        id: semgrep-custom
+        run: |
+          python scanner/scanner.py . \
+            --format sarif \
+            --output semgrep-custom-results.sarif \
+            --fail-on WARNING
+        continue-on-error: true
+        
+      - name: Upload Registry SARIF to GitHub Code Scanning
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: semgrep-registry-results.sarif
+          category: semgrep-registry
+          
+      - name: Upload Custom Rules SARIF to GitHub Code Scanning
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: semgrep-custom-results.sarif
+          category: semgrep-custom
+          
+      - name: Upload Results as Artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: semgrep-results
+          path: |
+            semgrep-registry-results.json
+            semgrep-registry-results.sarif
+            semgrep-custom-results.sarif
+          retention-days: 30
+          
+      - name: Summary
+        if: always()
+        run: |
+          echo "## Semgrep Scan Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Scan Type | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|-----------|--------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Registry Rules | ${{ steps.semgrep-registry.outcome }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Custom Rules | ${{ steps.semgrep-custom.outcome }} |" >> $GITHUB_STEP_SUMMARY
+          
+  # Optional: Run with different configurations for comparison
+  semgrep-comparison:
+    name: Compare Configurations
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: semgrep-scan
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          
+      - name: Install Semgrep
+        run: pip install semgrep
+        
+      - name: Scan with p/security-audit
+        run: |
+          semgrep scan --config=p/security-audit --json=security-audit.json .
+        continue-on-error: true
+        
+      - name: Scan with p/secrets
+        run: |
+          semgrep scan --config=p/secrets --json=secrets.json .
+        continue-on-error: true
+        
+      - name: Scan with p/ci
+        run: |
+          semgrep scan --config=p/ci --json=ci.json .
+        continue-on-error: true
+        
+      - name: Upload Comparison Results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: semgrep-comparison
+          path: |
+            security-audit.json
+            secrets.json
+            ci.json
+          retention-days: 30

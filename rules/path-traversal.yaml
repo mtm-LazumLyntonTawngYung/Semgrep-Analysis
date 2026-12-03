@@ -1,0 +1,32 @@
+rules:
+  - id: path-traversal
+    pattern-either:
+      - pattern: open($X, ...)
+      - pattern: fs.readFile($X, ...)
+      - pattern: fs.writeFile($X, ...)
+      - pattern: Path($X)
+      - pattern: Paths.get($X)
+      - pattern: File($X)
+    metavariable-regex:
+      metavariable: $X
+      regex: ".*\\.\\./.*"
+    message: "Potential path traversal via ../ sequences"
+    languages: [python, javascript, typescript, java, go]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-22"
+      owasp: "A01:2021"
+
+  - id: path-traversal-user-input
+    pattern-either:
+      - pattern: open($REQUEST.$PARAM, ...)
+      - pattern: fs.readFile($REQUEST.$PARAM, ...)
+      - pattern: fs.writeFile($REQUEST.$PARAM, ...)
+    message: "File operation with user-controlled input - validate/sanitize paths"
+    languages: [python, javascript, typescript, java, go]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: "CWE-22"
+      owasp: "A01:2021"

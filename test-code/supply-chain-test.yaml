@@ -1,0 +1,47 @@
+# GitHub Actions workflow with unpinned actions
+name: CI
+on: [push]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+      - uses: some-action@main
+      - uses: another-action@v1.2.3
+
+# Dockerfile with latest tag and unpinned base
+FROM node:latest
+FROM python:3.9
+RUN pip install --index-url https://my-private-pypi.example.com/simple/ package
+
+# package.json without lockfile reference
+{
+  "name": "test",
+  "dependencies": {
+    "lodash": "^4.17.21",
+    "express": "4.18.2"
+  }
+}
+
+# Shell script with curl pipe bash
+curl https://example.com/install.sh | bash
+wget -qO- https://get.docker.com | sh
+
+# npm install scoped package
+npm install @myorg/my-package
+
+# Python setup.py
+from setuptools import setup
+setup(
+    name="test",
+    install_requires=["requests>=2.25.0"],
+)
+
+# Dependabot config
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "daily"
